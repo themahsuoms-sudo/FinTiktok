@@ -1,0 +1,6 @@
+﻿openpyxl
+pandas
+pytesseract
+pypdf
+Pillow
+python-dateutil
