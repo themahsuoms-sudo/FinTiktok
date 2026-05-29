@@ -1,12 +1,13 @@
-﻿import argparse
+import argparse
 import logging
 import os
 import sys
-from config import PROJECT_NAME, LOG_LEVEL, BASE_DIR
+
+from config import BASE_DIR, LOG_LEVEL, PROJECT_NAME
 
 logging.basicConfig(
     level=getattr(logging, LOG_LEVEL),
-    format="%(asctime)s | %(levelname)s | %(message)s"
+    format="%(asctime)s | %(levelname)s | %(message)s",
 )
 
 log = logging.getLogger(__name__)
@@ -18,8 +19,14 @@ def _readme_is_configured() -> bool:
     """Return True if README.md has been set up via the QNA questionnaire."""
     if not os.path.exists(README_PATH):
         return False
-    content = open(README_PATH, encoding="utf-8").read().strip()
-    # Treat as unconfigured if missing, empty, or still contains the template header
+
+    try:
+        with open(README_PATH, encoding="utf-8") as readme_file:
+            content = readme_file.read().strip()
+    except OSError as error:
+        log.error(f"Could not read README.md: {error}")
+        return False
+
     if not content:
         return False
     if content.startswith("# project-template"):
@@ -29,12 +36,43 @@ def _readme_is_configured() -> bool:
     return True
 
 
-def main():
-    log.info(f"Starting {PROJECT_NAME}")
+def main() -> None:
+    """Run the Financial TikTok starter content workflow."""
+    from Modules import content_planner
 
-    # ── Add your main logic here ──────────────────────────────
+    log.info(f"Starting {PROJECT_NAME}")
+    output_paths = content_planner.run()
+
+    for output_path in output_paths:
+        log.info(f"Created output: {output_path}")
 
     log.info("Run complete")
+
+
+def run_setup() -> None:
+    """Run the README setup questionnaire."""
+    print()
+    print("=" * 60)
+    print("  Project setup required — README.md is not configured.")
+    print("=" * 60)
+    print()
+    print("  How would you like to complete setup?")
+    print()
+    print("  1. Terminal  — answer questions one by one here")
+    print("  2. Claude    — export all questions to copy into")
+    print("                 Claude Code (VSCode extension)")
+    print()
+    mode = input("  Enter 1 or 2: ").strip()
+    print()
+
+    if mode == "2":
+        from Modules.readme_qna import export_questions
+
+        export_questions()
+    else:
+        from Modules.readme_qna import run as readme_qna
+
+        readme_qna()
 
 
 if __name__ == "__main__":
@@ -48,28 +86,9 @@ if __name__ == "__main__":
 
     try:
         if args.setup or not _readme_is_configured():
-            print()
-            print("=" * 60)
-            print("  Project setup required — README.md is not configured.")
-            print("=" * 60)
-            print()
-            print("  How would you like to complete setup?")
-            print()
-            print("  1. Terminal  — answer questions one by one here")
-            print("  2. Claude    — export all questions to copy into")
-            print("                 Claude Code (VSCode extension)")
-            print()
-            mode = input("  Enter 1 or 2: ").strip()
-            print()
-
-            if mode == "2":
-                from Modules.readme_qna import export_questions
-                export_questions()
-            else:
-                from Modules.readme_qna import run as readme_qna
-                readme_qna()
+            run_setup()
         else:
             main()
-    except Exception as e:
-        log.error(f"Fatal error: {e}")
+    except Exception as error:
+        log.error(f"Fatal error: {error}")
         sys.exit(1)

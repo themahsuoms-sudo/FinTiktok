@@ -205,3 +205,20 @@ cython_debug/
 marimo/_static/
 marimo/_lsp/
 __marimo__/
+
+# Project generated and local data
+Sources/*
+!Sources/.gitkeep
+Output/*
+!Output/.gitkeep
+!Output/logs/
+Output/logs/*
+!Output/logs/.gitkeep
+!Output/postings/
+Output/postings/*
+!Output/postings/.gitkeep
+!Output/summary/
+Output/summary/*
+!Output/summary/.gitkeep
+Logs/*
+!Logs/.gitkeep
